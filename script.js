@@ -457,7 +457,7 @@ function resetGame() {
 // Firebase Logic (Compat) - Secured against XSS
 function saveScore() {
     const nameInput = document.getElementById('player-name');
-    const name = nameInput.value.trim();
+    const name = nameInput.value.trim().slice(0, 10);
 
     if (!name) {
         alert('이름을 입력해주세요!');
@@ -592,68 +592,80 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-// --- Admin Mode & Password Hashing ---
-const ADMIN_PASSWORD_HASH = '6e22bd4867cc0da43411dc1e912861738fdab4427a5efbc1e0b0a5e7d07f024f'; // SHA-256 for '8582'
-
-async function hashPassword(plainText) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(plainText);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
+// --- Admin Mode (Google 로그인 + 데이터베이스 규칙) ---
+// 실제 삭제 권한은 database.rules.json이 /admins/<UID> 값으로 확인합니다.
 const adminTrigger = document.getElementById('admin-trigger');
 const adminAuthModal = document.getElementById('admin-auth-modal');
-const adminPasswordInput = document.getElementById('admin-password-input');
+const adminAuthMessage = document.getElementById('admin-auth-message');
 const adminLoginBtn = document.getElementById('admin-login-btn');
 const adminCancelBtn = document.getElementById('admin-cancel-btn');
 
 const adminPanelModal = document.getElementById('admin-panel-modal');
 const adminCloseBtn = document.getElementById('admin-close-btn');
 
+const ADMIN_LOGIN_GUIDE = '관리자로 등록된 Google 계정으로 로그인하세요.';
+
+function signOutAdmin() {
+    return firebase.auth().signOut().catch((error) => {
+        console.error("Error signing out: ", error);
+    });
+}
+
 if (adminTrigger) {
     adminTrigger.addEventListener('click', () => {
-        adminPasswordInput.value = '';
+        adminAuthMessage.textContent = ADMIN_LOGIN_GUIDE;
         adminAuthModal.classList.remove('hidden');
-        adminPasswordInput.focus();
+        // 함께 쓰는 컴퓨터에 로그인이 남지 않도록 합니다.
+        firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE).catch((error) => {
+            console.error("Error setting persistence: ", error);
+        });
     });
 }
 
 adminCancelBtn.addEventListener('click', () => {
     adminAuthModal.classList.add('hidden');
+    signOutAdmin();
 });
 
 adminCloseBtn.addEventListener('click', () => {
     adminPanelModal.classList.add('hidden');
+    signOutAdmin();
     fetchLeaderboard();
 });
 
-async function verifyAdminPassword() {
-    const inputVal = adminPasswordInput.value.trim();
-    if (!inputVal) {
-        alert('비밀번호를 입력해주세요.');
-        return;
-    }
+async function loginAdmin() {
+    adminLoginBtn.disabled = true;
+    try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const { user } = await firebase.auth().signInWithPopup(provider);
+        const permission = await db.ref('admins/' + user.uid).once('value');
 
-    const hashedInput = await hashPassword(inputVal);
-    if (hashedInput === ADMIN_PASSWORD_HASH) {
+        // 로그인하는 동안 취소했다면 관리 화면을 열지 않습니다.
+        if (adminAuthModal.classList.contains('hidden')) {
+            await signOutAdmin();
+            return;
+        }
+
+        if (permission.val() !== true) {
+            adminAuthMessage.textContent = `관리자로 등록되지 않은 계정입니다. 등록에 필요한 사용자 ID: ${user.uid}`;
+            await signOutAdmin();
+            return;
+        }
+
         adminAuthModal.classList.add('hidden');
         adminPanelModal.classList.remove('hidden');
         fetchAdminLeaderboard();
-    } else {
-        alert('비밀번호가 올바르지 않습니다.');
-        adminPasswordInput.value = '';
-        adminPasswordInput.focus();
+    } catch (error) {
+        console.error("Error signing in: ", error);
+        adminAuthMessage.textContent = '로그인하지 못했습니다. 팝업 차단을 확인하고 다시 시도하세요.';
+        await signOutAdmin();
+    } finally {
+        adminLoginBtn.disabled = false;
     }
 }
 
-adminLoginBtn.addEventListener('click', verifyAdminPassword);
-adminPasswordInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-        verifyAdminPassword();
-    }
-});
+adminLoginBtn.addEventListener('click', loginAdmin);
 
 function fetchAdminLeaderboard() {
     const scoresRef = db.ref('scores');
