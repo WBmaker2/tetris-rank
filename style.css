@@ -335,14 +335,18 @@ canvas#tetris {
     font-size: 0.95rem;
 }
 
-/* Admin Mode & Modal Overlay */
-.admin-trigger {
+/* Record Management & Modal Overlay */
+.records-trigger {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     cursor: pointer;
     user-select: none;
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.admin-trigger:hover {
+.records-trigger:hover {
     transform: scale(1.25);
     opacity: 0.9;
 }
@@ -386,7 +390,6 @@ canvas#tetris {
     font-size: 0.9rem;
     color: var(--text-secondary);
     margin-bottom: 1.5rem;
-    overflow-wrap: anywhere;
 }
 
 .modal-buttons {
@@ -402,7 +405,7 @@ canvas#tetris {
     white-space: nowrap;
 }
 
-.admin-leaderboard-container {
+.records-container {
     background: rgba(15, 23, 42, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
@@ -412,13 +415,13 @@ canvas#tetris {
     padding: 0.5rem;
 }
 
-#admin-leaderboard-list {
+#records-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-#admin-leaderboard-list li {
+#records-list li {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -427,17 +430,17 @@ canvas#tetris {
     font-size: 0.95rem;
 }
 
-#admin-leaderboard-list li:last-child {
+#records-list li:last-child {
     border-bottom: none;
 }
 
-.admin-info {
+.record-info {
     display: flex;
     gap: 1rem;
     align-items: center;
 }
 
-.admin-score {
+.record-score {
     font-weight: 700;
     color: var(--accent-color);
 }

@@ -34,7 +34,7 @@
                             <button id="save-score-btn" class="btn-primary">저장</button>
                         </div>
                         <div class="leaderboard-container">
-                            <h3><span id="admin-trigger" class="admin-trigger" title="관리자 진입">🏆</span> 명예의 전당 🏆</h3>
+                            <h3><button type="button" id="records-trigger" class="records-trigger" title="기록 관리" aria-label="기록 관리">🏆</button> 명예의 전당 🏆</h3>
                             <ul id="leaderboard-list">
                                 <!-- Scores will be loaded here -->
                             </ul>
@@ -85,38 +85,24 @@
         </main>
     </div>
 
-    <!-- Admin Authentication Modal -->
-    <div class="modal-overlay hidden" id="admin-auth-modal">
-        <div class="modal-card">
-            <h3>🔐 관리자 인증</h3>
-            <p class="modal-desc" id="admin-auth-message" role="status">관리자로 등록된 Google 계정으로 로그인하세요.</p>
-            <div class="modal-buttons">
-                <button id="admin-login-btn" class="btn-primary">Google 로그인</button>
-                <button id="admin-cancel-btn" class="btn-secondary">취소</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Admin Panel Modal -->
-    <div class="modal-overlay hidden" id="admin-panel-modal">
+    <!-- Records Modal -->
+    <div class="modal-overlay hidden" id="records-modal">
         <div class="modal-card modal-large">
-            <h3>⚙️ 명예의 전당 관리 (관리자 모드)</h3>
-            <p class="modal-desc">삭제할 기록의 [삭제] 버튼을 누르면 해당 데이터가 지워집니다.</p>
-            <div class="admin-leaderboard-container">
-                <ul id="admin-leaderboard-list">
-                    <!-- Admin list entries loaded here -->
+            <h3>⚙️ 기록 관리</h3>
+            <p class="modal-desc">이 기기의 브라우저에 저장된 기록입니다. 지운 기록은 되돌릴 수 없습니다.</p>
+            <div class="records-container">
+                <ul id="records-list">
+                    <!-- Records will be loaded here -->
                 </ul>
             </div>
             <div class="modal-buttons">
-                <button id="admin-close-btn" class="btn-secondary">관리자 모드 닫기</button>
+                <button id="records-close-btn" class="btn-secondary">닫기</button>
             </div>
         </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="sound.js"></script>
+    <script src="scores.js"></script>
     <script src="script.js"></script>
 </body>
 
